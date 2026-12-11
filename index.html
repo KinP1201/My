@@ -7,121 +7,111 @@
 <meta name="description" content="게임 테스팅 공부, 이벤트 기획, 플레이 이력, 데이터 분석, 게임 분석, 직접 만든 게임을 모은 포트폴리오">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
-/* 직접 만든 게임 SpellGrid의 격자판과 색을 첫 화면 그림으로 사용 */
-:root{color-scheme:light dark;
-  --bg:light-dark(#edf5f3,#0f2028);
-  --ink:light-dark(#14282f,#e6f1ef);
-  --sub:light-dark(#48606a,#a3bcc2);
-  --line:light-dark(#bfd3d1,#2b444d);
-  --hover:light-dark(#ffffff,#183039);
-  --red:light-dark(#c8323f,#ff7f86);
-  --panel:light-dark(#1c3943,#0a171d)}
+:root{color-scheme:light;
+  --primary:#2563eb;
+  --ink:#0f172a;
+  --title:#334155;
+  --sub:#64748b;
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --line:#e2e8f0;
+  --hover:#eff6ff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-.wrap{max-width:1120px;margin:0 auto;padding-inline:max(5vw,16px)}
-header{background:var(--panel);color:#fff}
-header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:32px;align-items:center;padding-block:clamp(28px,4vw,52px)}
-h1{margin:0 0 12px;font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
-header p{margin:0;max-width:30em;color:#cfe0e0}
-header svg{display:block;width:100%;height:auto}
-main{padding-block:12px 64px}
-section{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;border-bottom:1px solid var(--line);padding-block:16px}
-section:last-child{border-bottom:0}
-h2{margin:0;padding-top:14px;font-size:20px;line-height:1.3;font-weight:800}
-ul{list-style:none;margin:0;padding:0}
-li+li{border-top:1px solid var(--line)}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center;padding:14px 16px;color:inherit;text-decoration:none;border-radius:8px}
+body{margin:0;padding:40px 20px;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:800px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:32px;margin-bottom:24px;box-shadow:0 4px 6px -1px rgba(0,0,0,.05),0 2px 4px -1px rgba(0,0,0,.03)}
+h1{margin:0 0 12px;font-size:2.25rem;line-height:1.3;font-weight:700}
+.tagline{margin:0;padding-left:12px;border-left:4px solid var(--primary);color:var(--primary);font-size:1.125rem;font-weight:600}
+h2{margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line);font-size:1.25rem;font-weight:700}
+.contact{margin:16px 0 0;font-size:.95rem;color:var(--sub)}
+.contact a{color:inherit;text-decoration:none}
+.contact a:hover{color:var(--primary)}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px;margin-top:20px}
+.row b{font-size:1.1rem;font-weight:600;color:var(--title)}
+.row span{font-size:.875rem;color:var(--sub)}
+.major,.detail{margin:4px 0 0;font-size:.95rem;color:var(--sub)}
+.detail{color:#475569}
+ul{list-style:none;margin:0 -12px -12px;padding:0}
+.item{display:block;padding:10px 12px;border-radius:8px;color:inherit;text-decoration:none}
+.item b{display:block;font-size:1.1rem;font-weight:600;color:var(--title)}
+.item span{font-size:.95rem;color:var(--sub)}
+.item .row{margin:0}
+.item .row span{font-size:.875rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.badge{padding:2px 8px;border-radius:4px;background:var(--hover);color:var(--primary);font-size:.85rem;font-style:normal;font-weight:500}
 a.item:hover{background:var(--hover)}
-a.item:hover b{text-decoration:underline;text-underline-offset:4px}
-a.item:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
-b{display:block;font-size:20px;line-height:1.35;font-weight:700}
-.item span{color:var(--sub)}
-.item strong{color:var(--red);font-size:24px;font-weight:800;white-space:nowrap}
-@media(max-width:640px){
-  header .wrap{grid-template-columns:minmax(0,1fr);gap:20px}
-  header svg{max-width:300px}
-  section{grid-template-columns:minmax(0,1fr);gap:4px}
-  h2{padding:4px 0 0;font-size:18px;color:var(--red)}
-  .item{padding-inline:0;gap:4px 14px}
-  b{font-size:18px}
-  .item strong{font-size:19px}
+a.item:hover .badge{background:#dbeafe}
+a.item:hover b{color:var(--primary)}
+a.item:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+@media(max-width:600px){
+  body{padding:20px 16px}
+  .card{padding:24px 20px;margin-bottom:16px}
+  h1{font-size:1.9rem}
+  .tagline{font-size:1.05rem}
 }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div>
-      <h1>게임 포트폴리오</h1>
-      <p>게임을 직접 플레이하고 데이터로 분석하며, 이벤트를 기획하고 게임을 만든 기록입니다.</p>
-    </div>
-    <svg viewBox="0 0 400 320" role="img" aria-label="SpellGrid 게임의 격자판. 공격 블록 두 개를 피해 생존자 세 명이 안전한 칸에 서 있다">
-      <defs>
-        <rect id="c" width="72" height="72" x="4" y="4" rx="8"/>
-        <g id="p"><circle cx="40" cy="27" r="11"/><path d="M20 62a20 20 0 0 1 40 0z"/></g>
-      </defs>
-      <g fill="#2c505b">
-        <use href="#c" x="240"/><use href="#c" x="320"/>
-        <use href="#c" y="80"/><use href="#c" x="160" y="80"/><use href="#c" x="240" y="80"/>
-        <use href="#c" y="160"/><use href="#c" x="160" y="160"/><use href="#c" x="240" y="160"/>
-        <use href="#c" y="240"/><use href="#c" x="80" y="240"/>
-      </g>
-      <g fill="#e0525d">
-        <use href="#c"/><use href="#c" x="80"/><use href="#c" x="160"/><use href="#c" x="80" y="80"/><use href="#c" x="80" y="160"/>
-      </g>
-      <g fill="#f2b84b">
-        <use href="#c" x="320" y="80"/><use href="#c" x="320" y="160"/><use href="#c" x="320" y="240"/><use href="#c" x="240" y="240"/><use href="#c" x="160" y="240"/>
-      </g>
-      <g fill="#edf5f3"><use href="#p" x="240"/><use href="#p" y="160"/><use href="#p" x="240" y="160"/></g>
-    </svg>
-  </div>
+<div class="wrap">
+<header class="card">
+  <h1>강인표</h1>
+  <p class="tagline">"개발자의 의도를 유저에게 온전히 전달하게 돕는 QA"</p>
+  <p class="contact">✉️ 이메일: <a href="mailto:qeadzc1201@naver.com">qeadzc1201@naver.com</a></p>
 </header>
 
-<main class="wrap">
-  <section>
-    <h2>공부</h2>
+<section class="card">
+  <h2>학력</h2>
+  <div class="row"><b>유한대학교</b><span>2020.03 ~ 현재</span></div>
+  <p class="major">컴퓨터공학과 게임콘텐츠전공</p>
+  <p class="detail">학점: 3.3 / 4.5</p>
+</section>
+
+<main>
+  <section class="card">
+    <h2>공부 기록</h2>
     <ul>
-      <li><a class="item" href="Study.html"><div><b>공부 기록</b><span>게임 테스팅 책을 이론, 실습, 응용으로 나눠 공부하는 스터디 플래너</span></div><strong>1주 1장</strong></a></li>
+      <li><a class="item" href="Study.html"><div><b>『게임 테스팅: 한 권으로 끝내는 게임 테스팅』</b><span>게임 테스팅 책을 이론, 실습, 응용으로 나눠 공부하는 스터디 플래너</span></div></a></li>
     </ul>
   </section>
 
-  <section>
+  <section class="card">
     <h2>이벤트 기획</h2>
     <ul>
-      <li><a class="item" href="Game_Event.html"><div><b>이벤트 만들기</b><span>포켓몬 슬립 이벤트 기획서 ‘나만의 수면 주치의: HQ 위크’</span></div><strong>2주 이벤트</strong></a></li>
+      <li><a class="item" href="Game_Event.html"><div><b>나만의 수면 주치의: HQ 위크</b><span>포켓몬 슬립 이벤트 기획서</span></div></a></li>
     </ul>
   </section>
 
-  <section>
+  <section class="card">
     <h2>게임 플레이</h2>
     <ul>
-      <li><a class="item" href="Game_Play_Exp.html"><div><b>게임 플레이 이력</b><span>구글플레이 매출 상위 게임을 직접 플레이하고 비교한 기록</span></div><strong>13개 게임</strong></a></li>
+      <li><a class="item" href="Game_Play_Exp.html"><div><b>게임 플레이 이력</b><span>9월 10~17일까지의 매출 상위게임을 플레이하고 남긴 기록</span></div></a></li>
     </ul>
   </section>
 
-  <section>
+  <section class="card">
     <h2>데이터 분석</h2>
     <ul>
-      <li><a class="item" href="Mobile_SaleRank_report.html"><div><b>자료를 보고 분석</b><span>모바일 게임 매출 순위로 트릭컬 리바이브를 분석 대상으로 고른 과정</span></div><strong>순위 3회 비교</strong></a></li>
+      <li><a class="item" href="Mobile_SaleRank_report.html"><div><b>자료를 보고 분석</b><span>모바일 게임 매출 순위로 트릭컬 리바이브를 분석 대상으로 고른 과정</span></div></a></li>
     </ul>
   </section>
 
-  <section>
+  <section class="card">
     <h2>게임 분석</h2>
     <ul>
-      <li><a class="item" href="Trickcal_report.html"><div><b>트릭컬 리바이브</b><span>볼따구를 당기는 교감 시스템이 플레이어를 붙잡는 방법</span></div><strong>교감 시스템</strong></a></li>
-      <li><a class="item" href="LuckyDefense_report.html"><div><b>운빨존많겜 과금 분석</b><span>월정액부터 사냥 패스까지, 과금 상품의 구조와 효율</span></div><strong>상품 5종</strong></a></li>
-      <li><a class="item" href="Nike_report.html"><div><b>승리의 여신: 니케</b><span>4주년 업데이트로 구글플레이 매출 순위가 급상승한 원인</span></div><strong>35위 → 5위</strong></a></li>
-      <li><a class="item" href="Sword_Staff_report.html"><div><b>소드 X 스태프: 화산귀환 콜라보</b><span>콜라보가 매출과 신규 유입에 미친 영향</span></div><strong>매출 최고 14위</strong></a></li>
+      <li><a class="item" href="Trickcal_report.html"><div><b>트릭컬 리바이브</b><span>볼따구를 당기는 교감 시스템이 플레이어를 붙잡는 방법</span></div></a></li>
+      <li><a class="item" href="LuckyDefense_report.html"><div><b>운빨존많겜</b><span>월정액부터 사냥 패스까지, 과금 상품의 구조와 효율 분석</span></div></a></li>
+      <li><a class="item" href="Nike_report.html"><div><b>승리의 여신: 니케</b><span>4주년 업데이트로 구글플레이 매출 순위가 급상승한 원인</span></div></a></li>
+      <li><a class="item" href="Sword_Staff_report.html"><div><b>소드 X 스태프</b><span>화산귀환 콜라보가 매출과 신규 유입에 미친 영향</span></div></a></li>
     </ul>
   </section>
 
-  <section>
-    <h2>간단한 게임</h2>
+  <section class="card">
+    <h2>프로젝트 경험</h2>
     <ul>
-      <li><a class="item" href="SpellGrid_Portfolio.html"><div><b>SpellGrid</b><span>숨겨진 공격을 추리해 안전한 칸을 고르는 온라인 심리전·퍼즐 게임</span></div><strong>1 대 3 대결</strong></a></li>
+      <li><a class="item" href="SpellGrid_Portfolio.html"><div><div class="row"><b>SpellGrid</b><span>2026.11</span></div><div class="tags"><em class="badge">Unity</em><em class="badge">멀티플레이</em><em class="badge">1인 개발</em></div><span>숨겨진 공격을 추리해 안전한 칸을 고르는 온라인 심리전·퍼즐 게임</span></div></a></li>
     </ul>
   </section>
 </main>
+</div>
 </body>
 </html>
