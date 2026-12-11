@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게임 플레이 이력</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcfd,#13171c);--ink:light-dark(#18222d,#e8edf2);--mute:light-dark(#566372,#9dabb9);--rule:light-dark(#d9e0e7,#2c353f);--acc:light-dark(#0b6e62,#5cc9b6);--tint:light-dark(#e7f3f0,#182b2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1080px;margin:0 auto;padding:clamp(40px,7vw,88px) clamp(18px,4vw,40px) 96px}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+h1{font-size:clamp(34px,5.5vw,56px);font-weight:900;letter-spacing:-.035em;line-height:1.15}
+h2{font-size:clamp(25px,3vw,32px);font-weight:900;letter-spacing:-.025em;line-height:1.3}
+h3{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.4}
+a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:4px}
+a:hover{color:var(--acc);text-decoration-color:currentColor}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.lede{max-width:40em;margin-top:18px;font-size:18px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;margin-top:44px;font-size:15px;line-height:1.5}
+caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+thead th{font-size:14px;font-weight:500;color:var(--mute);text-align:left;padding:8px 16px 8px 0;border-bottom:2px solid var(--ink)}
+tbody th,td{text-align:left;font-weight:500;padding:9px 16px 9px 0;border-bottom:1px solid var(--rule)}
+tbody th{font-weight:700}
+td{color:var(--mute);font-variant-numeric:tabular-nums}
+.when,.lv{white-space:nowrap}.lv-n{display:inline-block;width:2.8em}.long .when{color:var(--acc);font-weight:700}
+.track{width:27%}.track div{position:relative;height:14px;margin:0 8px}
+thead .track span{position:absolute;top:-4px;transform:translateX(-50%);white-space:nowrap}
+.dot,.bar{position:absolute;top:2px;height:10px;border-radius:5px}
+.dot{width:10px;margin-left:-5px;background:var(--mute)}
+.bar{background:var(--acc)}
+.find{margin-top:88px}
+.find ol{list-style:none;margin:24px 0 0;padding:0}
+.find li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 40px;padding:22px 0;border-top:1px solid var(--rule)}
+.find strong{font-size:19px;line-height:1.5;letter-spacing:-.015em}
+section{margin-top:96px}
+.sh{border-bottom:2px solid var(--ink);padding-bottom:14px}
+.sh p{color:var(--mute);margin-top:4px}
+article{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px 48px;padding:36px 0;border-bottom:1px solid var(--rule)}
+.meta ul{list-style:none;margin-top:10px;font-size:14px;line-height:1.75;color:var(--mute)}
+.head{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.5}
+dl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px 16px;margin-top:16px}
+dt{font-size:14px;font-weight:700;line-height:28px;color:var(--acc)}
+.rec{margin-top:24px;font-weight:700;padding:16px 20px 0;background:var(--tint);border-radius:6px 6px 0 0}
+.rec+dl{margin-top:0;padding:10px 20px 18px;background:var(--tint);border-radius:0 0 6px 6px}
+@media(max-width:820px){.genre{display:none}article{grid-template-columns:1fr}.meta ul{display:flex;flex-wrap:wrap;gap:0 14px}.find li{grid-template-columns:1fr}}
+@media(max-width:600px){.track{display:none}.lv{display:none}tbody th,td{padding-right:8px}td:nth-last-child(2),thead th:nth-last-child(2){padding-right:0;text-align:right}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:10px}section,.find{margin-top:72px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{:root{color-scheme:light}article,tr,.find li{break-inside:avoid}.sh{break-after:avoid}.dot,.bar,.rec,.rec+dl{print-color-adjust:exact}section,.find{margin-top:40px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>게임 플레이 이력</h1>
+<p class="lede">모바일인덱스가 집계한 2026년 9월 10일 구글플레이 매출 순위 상위 15위 가운데<br> 포커와 증강현실 게임을 제외하고 선정했다. 여기에 9월 17일 기준으로<br> 매출 순위 1위를 달성한 신작 이클립스: 더 어웨이크닝과 일주일 사이 17위에서 11위로<br> 급등한 운빨존많겜을 추가로 분석했다. 메이플 키우기도 순위에 있었지만,<br> 전액 환불 사태 이전에 플레이해 비관적인 사견이 섞일 수 있어 제외했다.</p>
+</header>
+<table>
+<caption>플레이한 모바일 게임 목록</caption>
+<thead><tr><th scope="col">게임</th><th scope="col" class="genre">장르</th><th class="track" aria-hidden="true"><div><span style="left:0">9.10</span><span style="left:55.26%">10.1</span><span style="left:100%">10.18</span></div></th><th scope="col">플레이</th><th scope="col" class="lv">도달 레벨</th></tr></thead>
+<tbody>
+<tr class=long><th scope="row"><a href="#zeus">제우스: 오만의 신</a></th><td class="genre">MMORPG</td><td class="track" aria-hidden="true"><div><i class="bar" style="left:0.00%;width:100.00%"></i></div></td><td class="when">9.10 – 10.18</td><td class="lv"><span class="lv-n">Lv 43</span>· 성장도 28,289</td></tr>
+<tr><th scope="row"><a href="#lineage">리니지M</a></th><td class="genre">MMORPG</td><td class="track" aria-hidden="true"><div><i class="dot" style="left:2.63%"></i></div></td><td class="when">9.11 · 1시간</td><td class="lv">Lv 35</td></tr>
+<tr><th scope="row"><a href="#sol">SOL: enchant</a></th><td class="genre">MMORPG</td><td class="track" aria-hidden="true"><div><i class="dot" style="left:5.26%"></i></div></td><td class="when">9.12 · 1시간 20분</td><td class="lv">Lv 25</td></tr>
+<tr><th scope="row"><a href="#wos">WOS: 화이트 아웃 서바이벌</a></th><td class="genre">SLG · 생존</td><td class="track" aria-hidden="true"><div><i class="dot" style="left:7.89%"></i></div></td><td class="when">9.13 · 1시간</td><td class="lv"><span class="lv-n">Lv 7</span>· 탐험 52</td></tr>
+<tr><th scope="row"><a href="#kingshot">킹샷</a></th><td class="genre">SLG · 전략 · 타워 디펜스</td><td class="track" aria-hidden="true"><div><i class="dot" style="left:10.53%"></i></div></td><td class="when">9.14 · 1시간</td><td class="lv"><span class="lv-n">Lv 7</span>· 토벌 52</td></tr>
+<tr><th scope="row"><a href="#odin">오딘: 발할라 라이징</a></th><td class="genre">MMORPG</td><td class="track" aria-hidden="true"><div><i class="dot" style="left:13.16%"></i></div></td><td class="when">9.15 · 1시간 30분</td><td class="lv">Lv 15</td></tr>
+<tr><th scope="row"><a href="#eclipse">이클립스: 더 어웨이크닝</a></th><td class="genre">MMORPG</td><td class="track" aria-hidden="true"><div><i class="dot" style="left:18.42%"></i></div></td><td class="when">9.17 · 1시간</td><td class="lv">Lv 15</td></tr>
+<tr><th scope="row"><a href="#roblox">로블록스</a></th><td class="genre">오픈월드 · 샌드박스</td><td class="track" aria-hidden="true"><div><i class="dot" style="left:21.05%"></i></div></td><td class="when">9.18 · 1시간 30분</td><td class="lv">–</td></tr>
+<tr><th scope="row"><a href="#gossip">가십하버: 합성 & 스토리 게임</a></th><td class="genre">퍼즐</td><td class="track" aria-hidden="true"><div><i class="dot" style="left:23.68%"></i></div></td><td class="when">9.19 · 1시간 30분</td><td class="lv">Lv 8</td></tr>
+<tr><th scope="row"><a href="#royal">로얄 매치</a></th><td class="genre">퍼즐</td><td class="track" aria-hidden="true"><div><i class="dot" style="left:26.32%"></i></div></td><td class="when">9.20 · 1시간 30분</td><td class="lv">Lv 231–261</td></tr>
+<tr><th scope="row"><a href="#lastwar">라스트 워: 서바이벌</a></th><td class="genre">SLG · 전략</td><td class="track" aria-hidden="true"><div><i class="dot" style="left:31.58%"></i></div></td><td class="when">9.22 · 1시간</td><td class="lv"><span class="lv-n">Lv 5</span>· 스테이지 22</td></tr>
+<tr><th scope="row"><a href="#yeolhyeol">열혈강호: 넥스트</a></th><td class="genre">MMORPG</td><td class="track" aria-hidden="true"><div><i class="dot" style="left:34.21%"></i></div></td><td class="when">9.23 · 1시간</td><td class="lv">Lv 21</td></tr>
+<tr class=long><th scope="row"><a href="#lucky">운빨존많겜</a></th><td class="genre">전략 디펜스</td><td class="track" aria-hidden="true"><div><i class="bar" style="left:39.47%;width:60.53%"></i></div></td><td class="when">9.25 – 10.18</td><td class="lv"><span class="lv-n">Lv 14</span>· 어려움 80</td></tr>
+
+</table>
+<div class="find" id="findings">
+<h2>비교하며 발견한 점</h2>
+<ol>
+<li><strong>자동기능은 수고를 덜 때 좋았지만,<br>
+     전부 대신할 때는 매력을 감소시켰다</strong><p>제우스의 AI 자동사냥과 미접속 콘텐츠 참여는 성장을 쾌적하게 했다.<br> 반면 상점 구매부터 퀘스트의 수락, 지점 즉시 이동까지 모두 자동인<br> SOL: enchant는 편하다는 것 외의 매력을 찾기 어려웠다.</p></li>
+<li><strong>월정액은 시간과 쾌적함을 판다</strong><p>제우스는 AI 자동사냥 시간을 12시간에서 24시간으로 늘려 주고,<br> 운빨존많겜은 배속과 광고 제거를 준다.</p></li>
+<li><strong>퍼즐 게임의 과금은 실패와 경쟁의 순간에 생긴다</strong><p>로얄 매치는 연속 클리어가 끊기는 순간에,<br> 가십하버는 다른 유저와 순위를 겨루는 순간에 결제할 이유를 만든다.</p></li>
+</ol>
+</div>
+<section id="mmorpg">
+<div class="sh"><h2>MMORPG</h2><p>인상이 가장 크게 갈린 지점은 자동화의 범위와 완성도였다.</p></div>
+<article id="zeus"><div class="meta"><h3>제우스: 오만의 신</h3><ul><li>MMORPG</li><li>9.10 – 10.18</li><li>Lv 43 · 성장도 28,289</li><li>갤럭시 탭 S11 U</li><li>청소년 이용불가</li></ul></div><div class="note"><p class="head">미접속 시간까지 성장으로 바꿔 주는 월정액</p><dl><dt>플레이</dt>
+    <dd>첫 지역은 플레이를 지켜보면 퀘스트 처치 수가 상대적으로 적어 빠르게 진행할 수 있었다.<br>
+     두 번째 지역부터는 처치 수가 늘어 방치하듯 진행하는 편이 편하게 느껴지기 시작했고,<br>
+     강화 소재 던전 등 던전 컨텐츠는 횟수제가 아닌 시간제로 방치를 권장하는 기조가 뚜렷하다.</dd>
+    <dt>아쉬운 점</dt>
+    <dd>튜토리얼 컷신의 카메라 흔들림이 커서 어지럽다.<br>
+     메인 캐릭터 판도라의 인게임 보이스가 일종의 진입장벽으로 느껴졌다.</dd></dl><p class="rec">10월 18일 추가 기록</p><dl><dt>과금 분석</dt><dd>월정액 ‘프로메테우스의 가호’는 편의성이 뛰어나, 본격적으로 즐길 생각이라면 준필수에 가깝다. 구매하면 AI 자동사냥이 12시간에서 24시간으로 늘고, 징집과 스케줄 기능으로 미접속 중에도 길드·시간제 콘텐츠 보상을 얻는다. 스펙업 과정을 쾌적하게 만드는 방식으로 기본 과금을 유도한다고 본다.</dd><dt>자동화</dt><dd>지금까지 플레이한 모바일 MMORPG 중 AI 기능이 가장 뛰어나다고 느꼈다.</dd></dl></div></article>
+<article id="lineage"><div class="meta"><h3>리니지M</h3><ul><li>MMORPG</li><li>9.11 · 1시간</li><li>Lv 35</li><li>갤럭시 탭 S11 U</li><li>청소년 이용불가</li></ul></div><div class="note"><p class="head">자동사냥과 그래픽이 첫인상을 좌우한다</p><dl><dt>플레이</dt><dd>한 시간 동안 퀘스트와 자동사냥을 반복했다.<br> 몬스터의 젠과 분포가 낮은 편인데, 자동사냥이 몬스터를 찾아가는 성능도 떨어졌다.</dd><dt>아쉬운 점</dt><dd>그래픽이 오래되어 신규 유입이 어려워 보인다.<br> 짧은 플레이로는 유저를 끌어들이는 재미 요소와 매력을 찾지 못했다.</dd></dl></div></article>
+<article id="sol"><div class="meta"><h3>SOL: enchant</h3><ul><li>MMORPG</li><li>9.12 · 1시간 20분</li><li>Lv 25</li><li>갤럭시 탭 S11 U</li><li>청소년 이용불가</li></ul></div><div class="note"><p class="head">모든 것이 자동이면 편리함만 남는다</p><dl><dt>플레이</dt><dd>퀘스트 창을 눌러 두면 상점 구매, 장착, 순간이동까지 퀘스트에 관련된 일은 모두 자동으로 진행된다. 다만 자동화 범위가 너무 넓어 편하다는 것 외의 매력은 느끼지 못했다.<br> 이벤트 아이템으로 24레벨까지 단숨에 올라 레벨업 속도는 가늠하기 어려웠다.</dd><dt>좋은 점</dt><dd>성별에 구애받지 않고 스킨에 따라 외형이 바뀐다.</dd></dl></div></article>
+<article id="odin"><div class="meta"><h3>오딘: 발할라 라이징</h3><ul><li>MMORPG</li><li>9.15 · 1시간 30분</li><li>Lv 15</li><li>갤럭시 탭 S11 U</li><li>청소년 이용불가</li></ul></div><div class="note"><p class="head">굿 스터프</p><dl><dt>플레이</dt><dd>먼저 플레이 한 제우스와 게임성과 게임이 주는 분위기가 비슷하다고 느껴졌다.<br> 제우스와 함께 흥미를 가지고 즐길 수 있었던 모바일 MMORPG이지만,<br> 더 최신 게임인 제우스를 중점적으로 분석하는걸로 결정했다.</dd></dl></div></article>
+<article id="eclipse"><div class="meta"><h3>이클립스: 더 어웨이크닝</h3><ul><li>MMORPG</li><li>9.17 · 1시간</li><li>Lv 15</li><li>갤럭시 탭 S11 U</li><li>청소년 이용불가</li></ul></div><div class="note"><p class="head">수수함이 오히려 저과금 경쟁 수요를 부를 수 있다</p><dl><dt>플레이</dt><dd>2026년 9월 10일에 정식 출시한 신작이지만,<br> 앞서 플레이한 작품들과 비교해 타격감과 그래픽의 이점이 크지 않다.</dd><dt>과금 분석</dt><dd>상대적으로 수수한 만큼 적은 비용으로 상위 유저 순위에 들 수 있을 것으로 예상되며,<br> 그에 따른 수요도 있을 것이라 생각한다.</dd></dl></div></article>
+<article id="yeolhyeol"><div class="meta"><h3>열혈강호: 넥스트</h3><ul><li>MMORPG</li><li>9.23 · 1시간</li><li>Lv 21</li><li>갤럭시 탭 S11 U</li><li>12세 이상</li></ul></div><div class="note"><p class="head">원작 IP는 장점이자 진입 장벽이다</p><dl><dt>플레이</dt><dd>원작을 모르고 시작하니 흥미가 낮았다.<br> 원작이 있다는 것은 IP 기반 게임의 장점이자 단점이라고 생각한다.</dd><dt>아쉬운 점</dt><dd>그래픽이 취향에 맞지 않았고, 유튜브 광고에서 본 중국 게임과 비슷한 인상을 받았다.<br> 무협 장르 자체에서 오는 인상인지는 확언하지는 못하겠다.</dd></dl></div></article>
+</section>
+<section id="slg">
+<div class="sh"><h2>SLG</h2><p>세 작품 모두 기지 성장에 영웅 뽑기를 결합했다. 차이는 테마와 곁들인 콘텐츠에서 나왔다.</p></div>
+<article id="wos"><div class="meta"><h3>WOS: 화이트 아웃 서바이벌</h3><ul><li>SLG · 생존</li><li>9.13 · 1시간</li><li>Lv 7 · 탐험 52</li><li>갤럭시 S22 U</li><li>전체이용가</li></ul></div><div class="note"><p class="head">주민과 가구까지 돌보는 SLG</p><dl><dt>플레이</dt><dd>예전에 해 본 SLG와 달리 영웅을 뽑아 육성한다. 주민에게 명령을 내리고 마을을 발전시켜 만족도 보상을 받는 시스템, 건물보다 안의 가구를 먼저 업그레이드하는 방식이 신선했다.</dd><dt>과금 분석</dt><dd>영웅 뽑기, 그리고 기지 주변 자원을 차지하기 위한 전투력과 방어막 구매가<br> 주된 과금 요소로 보인다. 짧은 플레이로는 확인하지 못한 추측이다.</dd></dl></div></article>
+<article id="kingshot"><div class="meta"><h3>킹샷</h3><ul><li>SLG · 전략 · 타워 디펜스</li><li>9.14 · 1시간</li><li>Lv 7 · 토벌 52</li><li>갤럭시 S22 U</li><li>전체이용가</li></ul></div><div class="note"><p class="head">같은 틀에 타워 디펜스를 입혔다</p><dl><dt>플레이</dt><dd>WOS와 같은 회사의 게임으로, 스킨만 바꾼 듯 구조가 거의 같다.<br> 눈보라 대신 침공을 넣어 타워 디펜스 요소를 더한 정도가 차이다.</dd></dl></div></article>
+<article id="lastwar"><div class="meta"><h3>라스트 워: 서바이벌</h3><ul><li>SLG · 전략</li><li>9.22 · 1시간</li><li>Lv 5 · 스테이지 22</li><li>갤럭시 S22 U</li><li>청소년 이용불가</li></ul></div><div class="note"><p class="head">차이는 테마와 미니게임에 있다</p><dl><dt>플레이</dt><dd>WOS, 킹샷과 큰 틀이 같고 영웅을 뽑아 육성하는 시스템도 있다.<br> 테마, 그리고 미니게임으로 재화를 얻는 요소에서만 차이를 느꼈다.</dd></dl></div></article>
+</section>
+<section id="puzzle">
+<div class="sh"><h2>퍼즐</h2><p>반복 플레이 위에 순위 경쟁과 연속 기록 같은 압박을 얹어 과금으로 이끈다.</p></div>
+<article id="gossip"><div class="meta"><h3>가십하버: 합성 & 스토리 게임</h3><ul><li>퍼즐</li><li>9.19 · 1시간 30분</li><li>Lv 8</li><li>갤럭시 S22 U</li><li>12세 이상</li></ul></div><div class="note"><p class="head">쉴 틈을 주지 않고 경쟁으로 이끄는 머지 퍼즐</p><dl><dt>플레이</dt><dd>합치고 판을 정리하느라 손이 바쁘다.<br> 레벨업과 이벤트가 스태미나를 계속 채워 줘 1시간 반 동안 쉬지 않고 플레이할 수 있었다.<br> 망가진 식당을 3중 1택으로 직접 꾸미는 인테리어 요소가 상당히 마음에 들었다.</dd><dt>과금 분석</dt><dd>다른 유저와 실시간으로 제작 속도를 겨루는 순위 이벤트가 승부욕을 자극하고,<br> 남들보다 앞서도록 과금을 유도한다.</dd></dl></div></article>
+<article id="royal"><div class="meta"><h3>로얄 매치</h3><ul><li>퍼즐</li><li>9.20 · 1시간 30분</li><li>Lv 231–261</li><li>갤럭시 S22 U</li><li>전체이용가</li></ul></div><div class="note"><p class="head">연속 클리어의 긴장감을 재화 소비로 잇는다</p><dl><dt>플레이</dt><dd>스테이지를 한 번에 클리어하는 데 초점을 맞춘 3매치 퍼즐이다. 연속으로 클리어할수록 점수가 커지는 이벤트와, 실패하면 진행도가 초기화되는 이벤트가 있다.</dd><dt>과금 분석</dt><dd>연속 기록을 지키려면 컨티뉴와 아이템에 재화를 쓰게 되고, 이것이 재화 과금으로 이어진다.<br> 컨티뉴 비용은 900 → 1,900 → 2,900 → 3,900으로 오른다.<br> 이후 비용은 재화가 부족해 확인하지 못했다.</dd></dl></div></article>
+</section>
+<section id="etc">
+<div class="sh"><h2>디펜스 · 샌드박스</h2></div>
+<article id="lucky"><div class="meta"><h3>운빨존많겜</h3><ul><li>전략 디펜스</li><li>9.25 – 10.18</li><li>Lv 14 · 어려움 80</li><li>갤럭시 S22 U</li><li>12세 이상</li></ul></div><div class="note"><p class="head">배속과 광고 제거를 파는 월정액</p><dl><dt>플레이</dt><dd>한 판이 20분가량으로 간단히 즐기기에는 살짝 길다. 피로도가 있어 3판 연속은 어렵지만, 1~2판 킬링타임이나 친구와 함께하기에는 매력적이다.</dd><dt>과금 분석</dt><dd>30개가량의 신화 영웅과 유물의 레벨업 등 성장을 앞당기는 과금,<br> 그리고 배속을 해금하는 월정액으로 매출을 유도한다.</dd></dl><p class="rec">10월 18일 추가 기록</p><dl><dt>과금 분석</dt><dd>월정액으로 과금을 유도하는 경향이 매우 크다. 배속 플레이가 쾌적하고, 광고 제거를 통해 광고 보상 17개와 이벤트 재화 2~3개를 광고 시청 없이 얻을 수 있다.</dd></dl></div></article>
+<article id="roblox"><div class="meta"><h3>로블록스</h3><ul><li>오픈월드 · 샌드박스</li><li>9.18 · 1시간 30분</li><li>갤럭시 S22 U</li><li>12세 이상</li></ul></div><div class="note"><p class="head">다양성은 강점, 어린 이용자에 대한 결제 노출은 우려</p><dl><dt>플레이</dt><dd>유저가 직접 만든 매우 다양한 게임을 즐길 수 있다. 아기자기한 느낌이지만<br> 휴대폰으로 하기에는 발열과 배터리 소모 등 상당히 무겁게 느껴졌다.</dd><dt>과금 분석</dt><dd>재미있는 게임도 있지만 플레이 해본 게임 중 다수는 게임 내에서<br> 결제 요소를 노골적으로 드러내며 결제 유도를 하고 있었고,<br> 물질만능주의에 노출될 수 있다는 점에서 아이에게 권하기 어렵다고 느꼈다.</dd></dl></div></article>
+</section>
+</main>
+</body>
+</html>

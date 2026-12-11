@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모바일 게임 매출 순위 분석</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcfd,#13171c);--ink:light-dark(#18222d,#e8edf2);--mute:light-dark(#566372,#9dabb9);--rule:light-dark(#d9e0e7,#2c353f);--acc:light-dark(#0b6e62,#5cc9b6);--tint:light-dark(#e7f3f0,#182b2a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1080px;margin:0 auto;padding:clamp(40px,7vw,88px) clamp(18px,4vw,40px) 96px}
+h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
+h1{font-size:clamp(34px,5.5vw,56px);font-weight:900;letter-spacing:-.035em;line-height:1.15;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,32px);font-weight:900;letter-spacing:-.025em;line-height:1.3}
+h3{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.45;text-wrap:balance}
+a{color:inherit;text-decoration-color:var(--mute);text-underline-offset:4px}
+a:hover{color:var(--acc)}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.lede{max-width:40em;margin-top:18px;font-size:18px;color:var(--mute)}
+.lede b{color:var(--ink)}
+.by{margin-top:14px;font-size:14px;color:var(--mute)}
+section{margin-top:96px}
+.sh{border-bottom:2px solid var(--ink);padding-bottom:14px}
+.sh p{color:var(--mute);margin-top:4px;max-width:44em}
+figure{margin-top:48px}
+figcaption{font-weight:700;line-height:1.5}
+figcaption span{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+#chart{position:relative;margin-top:14px;min-height:560px}
+#chart svg{display:block;width:100%;overflow:visible}
+svg text{font:500 13px "Noto Sans KR","Malgun Gothic",sans-serif;fill:var(--mute)}
+svg .hi{fill:var(--acc);font-weight:700;font-size:15px}
+svg .cmp{fill:var(--ink)}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.5;padding:7px 11px;border-radius:5px;white-space:nowrap;visibility:hidden}
+#tip b{display:block}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.55}
+thead th{font-size:14px;font-weight:500;color:var(--mute);text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid var(--mute);vertical-align:bottom}
+tbody th,td{text-align:left;font-weight:500;padding:9px 16px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody th{font-weight:700}
+td{color:var(--mute);font-variant-numeric:tabular-nums}
+.n{text-align:right!important;white-space:nowrap}
+.pick th,.pick td{color:var(--acc);font-weight:700}
+.scroll{overflow-x:auto;margin-top:20px}
+.rows>*{display:grid;align-items:center;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 40px;padding:26px 0;border-bottom:1px solid var(--rule);list-style:none}
+.rows p+p{margin-top:10px}.rows h3+p{margin-top:8px}
+.rows table{margin-top:14px}
+.tl li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;padding:8px 0;list-style:none;border-bottom:1px solid var(--rule)}
+.tl span{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl .on,.tl .on span{color:var(--acc);font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 40px;margin-top:28px}
+.two h3,.stack h3{margin-bottom:10px}
+.stack{display:grid;gap:36px;margin-top:28px}
+.two>div{display:flex;flex-direction:column}
+.two table{flex:1}
+.two tbody th,.two tbody td{vertical-align:middle}
+.wide{grid-column:1/-1;font-size:15px;color:var(--mute)}
+@media(min-width:1000px){.wide{white-space:nowrap}}
+.plain{padding-left:1.15em}.plain li{margin-top:6px}
+summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:10px;height:10px;margin:0 6px 6px 16px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open]>summary::after{transform:rotate(225deg);margin-bottom:-6px}
+summary:hover h2{color:var(--acc)}
+summary:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.ref{list-style:none;font-size:15px;margin-top:16px}.ref li{padding:4px 0}
+@media(max-width:760px){.rows>*,.two{grid-template-columns:1fr}section{margin-top:72px}tbody th,td,thead th{padding-right:10px;font-size:14px}}
+@media print{:root{color-scheme:light}tr,.rows>*,figure{break-inside:avoid}.sh{break-after:avoid}section{margin-top:40px}#tip{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>매출 순위로 데이터로 고른 분석 대상<br> 트릭컬 리바이브</h1>
+<p class="lede">구글플레이의 국내 게임 매출 순위를 2026년 9월 3일, 17일, 10월 1일 세 번 기록해 비교했다.<br> <b>트릭컬 리바이브는 9월 17일 순위권 밖에 있다가 2주 만에 6위에 올랐다.</b><br> 출시 3주년을 맞은 게임이 라이브 운영으로 다시 상위권에 오른 과정을 분석하기로 했다.</p>
+<p class="by">2026년 10월 1일 작성 · 자료: 모바일인덱스 구글플레이 실시간 매출 순위</p>
+</header>
+
+<figure>
+<figcaption>구글플레이 매출 순위 변화<span>회색 선은 같은 기간 순위권에 있던 다른 게임이다. 빈 점은 46위 밖(9.17)과 언론 보도 순위(9.28)이며, 점선 구간의 순위는 기록하지 않았다.</span></figcaption>
+<div id="chart" role="img" aria-label="구글플레이 매출 순위 선 그래프. 트릭컬 리바이브는 9월 3일 36위, 9월 17일 46위 밖, 10월 1일 6위다."><div id="tip"></div></div>
+</figure>
+
+<section>
+<div class="sh"><h2>트릭컬 리바이브를 고른 이유</h2></div>
+<ul class="rows">
+<li><h3>10위권에서 가장 크게 올랐다</h3><div><p>9월 17일 순위권 밖에서 10월 1일 구글 10위 안으로 들어온 게임은 트릭컬뿐이다. 업데이트 나흘 뒤인 9월 28일 7위였고,<br> 일주일이 지난 10월 1일에는 6위로 더 올랐다. 하루짜리 반등은 아니었다.</p></div></li>
+<li><h3>신작과 나란히 비교할 수 있다</h3><div><p>신작 이클립스: 더 어웨이크닝은 9월 17일 1위로 등장해 10월 1일 2위를 기록했다.<br> 두 게임을 함께 추적하면 신작 출시 효과와 주년 이벤트 효과가 각각 얼마나 가는지 비교할 수 있다.</p></div></li>
+<li><h3>구글 10위권의 유일한 서브컬처 수집형 게임이다</h3><div><p>구글 순위에서 니케(15위)와 명조(22위)를 앞섰다.<br> 니케도 같은 기간 34위에서 15위로 올라 서브컬처 게임끼리 비교하기 좋은 시점이다.</p></div></li>
+<li><h3>한 이벤트의 시작과 끝을 볼 수 있다</h3><div><p>3주년 이벤트는 9월 24일부터 10월 22일까지다. 순위가 오르고 유지되고 빠지는 과정을 한 주기로 관찰할 수 있다. 광고, 굿즈, 애니메이션, 공연도 동시에 진행되고 글로벌판 1주년까지 겹쳐 게임 밖 활동과의 관계도 볼 수 있다.</p></div></li>
+</ul>
+</section>
+
+<section>
+<div class="sh"><h2>3주년 업데이트에서 확인할 것</h2><p>매출이 오른 시기와 업데이트가 겹친다. 실제로 어떤 설계가 결제로 이어졌는지 직접 플레이하며 확인한다.</p></div>
+<div class="two">
+<div><h3>업데이트 일정</h3>
+<ol class="tl">
+<li><span>9.14</span>3주년 사전예약 시작</li>
+<li><span>9.18</span>3주년 특별 방송</li>
+<li class="on"><span>9.24</span>3주년 업데이트, 600회 뽑기 지급 시작</li>
+<li><span>9.27</span>카페 컬래버 시작 (10.11까지)</li>
+<li><span>10.3–4</span>오케스트라 공연</li>
+<li><span>10.19</span>굿즈 오프라인 입고</li>
+<li class="on"><span>10.22</span>이벤트 종료</li>
+</ol></div>
+<div><h3>플레이하며 답할 질문</h3>
+<table><thead><tr><th scope="col">영역</th><th scope="col">질문</th></tr></thead><tbody>
+<tr><th scope="row">온보딩</th><td>신규·복귀 유저에게 첫날 얼마를 주고, 언제 첫 결제를 권하는가</td></tr>
+<tr><th scope="row">600회 뽑기</th><td>어떤 경로로 하루에 몇 회씩 주는가. 접속을 유지시키는 장치인가</td></tr>
+<tr><th scope="row">유료 상품</th><td>무료 뽑기가 많은데도 어디에서 결제가 일어나는가</td></tr>
+<tr><th scope="row">콘텐츠</th><td>테마극장의 분량과 연출이 캐릭터 애착으로 이어지는가</td></tr>
+<tr><th scope="row">운영 리듬</th><td>주간 업데이트와 이벤트 종료일을 어떻게 배치했는가</td></tr>
+<tr><th scope="row">IP 확장</th><td>굿즈·애니메이션·공연이 게임 안 보상과 연결되는가</td></tr>
+</tbody></table></div>
+<p class="wide">업데이트에는 신규 엘다인 비비와 우이, 시즌 3 스토리를 마무리하는 테마극장, 출석·빙고·복권형 이벤트가 포함된다.</p>
+</div>
+</section>
+
+<section>
+<div class="sh"><h2>순위에서 본 트릭컬 리바이브</h2><p>다른 게임과 견줘 보면 이번 상승이 얼마나 이례적인지 드러난다.</p></div>
+<div class="rows">
+<article><h3>좀처럼 바뀌지 않는 구글 상위권을 뚫었다</h3><div><p>10월 1일 구글 10위 안에서 트릭컬을 뺀 9종은 2주 전에도 모두 11위 안에 있었다. 순위권 전체로 봐도 34종이 세 번 모두 자리를 지켰다.<br> 기존 게임이 오래 버티는 순위에서 트릭컬만 46위 밖에서 6위로 올라왔다.</p></div></article>
+<article><h3>똑같이 뽑기 지급을 앞세운 게임보다 순위가 높다</h3><div><p>10월 1일 두 게임이 앱 이름에 뽑기 지급 이벤트를 넣었고,<br> 둘 다 2주 전에는 순위권 밖에 있었다. 지급을 내세운 횟수는 후더덕이 더 많았지만 순위는 트릭컬이 높았다. 트릭컬의 상승을 지급량만으로 설명하기는 어렵다.</p><table><thead><tr><th scope="col">게임</th><th scope="col">앱 이름에 쓴 문구</th><th scope="col" class="n">10월 1일 순위</th></tr></thead><tbody><tr class="pick"><th scope="row">트릭컬 리바이브</th><td>3주년 600뽑기 증정</td><td class="n">구글 6위</td></tr><tr><th scope="row">후더덕 서바이벌</th><td>777뽑기 증정</td><td class="n">구글 19위</td></tr></tbody></table></div></article>
+</div>
+</section>
+
+<section>
+<div class="sh"><h2>한계와 검증 계획</h2></div>
+<div class="stack">
+<div><h3>이 자료로 말할 수 없는 것</h3>
+<ul class="plain">
+<li>구글플레이 순위만 다뤘으므로 국내 전체 매출 순위를 뜻하지 않는다.</li>
+<li>실시간 순위는 매출액이 아니라 상대 순위이고, 기록한 시각에 따라 달라진다.</li>
+<li>세 번의 기록만으로는 업데이트가 순위 상승의 원인이라고 단정할 수 없다.</li>
+</ul></div>
+<div><h3>이렇게 확인한다</h3>
+<ul class="plain">
+<li>10월 22일까지 매일 같은 시각에 트릭컬, 이클립스, 명조, 니케, 후더덕 서바이벌의 순위를 기록한다.</li>
+<li>업데이트와 이벤트 종료, 외부 마케팅 일정을 순위 옆에 함께 적는다.</li>
+</ul></div>
+</div>
+</section>
+
+<section>
+<details>
+<summary class="sh"><h2>참고 자료</h2></summary>
+<ul class="ref">
+<li><a href="https://www.inven.co.kr/webzine/news/?news=321502">인벤, 3주년-1주년 효과? ‘트릭컬’ 구글 매출 韓 7위-日 3위 기록</a></li>
+<li><a href="https://www.wolyo.co.kr/news/articleView.html?idxno=318369">월요신문, [월요게임순위] ‘트릭컬’, 3주년 맞아 구글 매출 30위→7위</a></li>
+<li><a href="https://bbs.ruliweb.com/news/board/320108/read/2294248">루리웹, 트릭컬 리바이브 3주년 개발자 노트</a></li>
+<li><a href="https://x.com/Trickcal_Re/article/2102690842452594690">트릭컬 리바이브 공식 X, 3주년 가이드맵과 굿즈 안내</a></li>
+</ul>
+</details>
+</section>
+</main>
+<script>
+(function(){
+var D=[{"n": "제우스: 오만의 신", "r": [1, 2, 1]}, {"n": "리니지M", "r": [2, 3, 5]}, {"n": "SOL: enchant", "r": [3, 7, 9]}, {"n": "WOS: 화이트아웃 서바이벌", "r": [4, 4, 4]}, {"n": "킹샷:Kingshot", "r": [5, 5, 7]}, {"n": "오딘: 발할라 라이징", "r": [6, 13, 13]}, {"n": "메이플 키우기", "r": [7, 6, 8]}, {"n": "로블록스", "r": [8, 8, 3]}, {"n": "로얄 매치 Royal Match", "r": [9, 10, 12]}, {"n": "가십하버: 합성 & 스토리 게임", "r": [10, 9, 11]}, {"n": "한게임포커 클래식 : 7포커 홀덤 섯다 훌라 슬롯", "r": [11, 16, 31]}, {"n": "쿠키런 키우기 - 쿠키런: 크럼블", "r": [12, 19, 18]}, {"n": "열혈강호: 넥스트", "r": [13, 14, 17]}, {"n": "라스트 워: 서바이벌", "r": [14, 12, 14]}, {"n": "운빨존많겜", "r": [15, 11, 10]}, {"n": "승리의 여신: 니케", "r": [16, 34, 15]}, {"n": "마비노기 모바일", "r": [17, 43, 41]}, {"n": "FC 모바일", "r": [18, 25, 16]}, {"n": "씨사이드 익스케이프: 합성 & 스토리 게임", "r": [19, 20, 23]}, {"n": "삼국지: 천하결전", "r": [20, null, null]}, {"n": "테이스티 트레블: 합성 게임", "r": [21, 18, 21]}, {"n": "명조: 워더링 웨이브", "r": [22, 15, 22]}, {"n": "피망 포커 : 카지노 로얄 - 홀덤, 7포커, 바둑이", "r": [23, 39, null]}, {"n": "꿈의 정원 (Gardenscapes)", "r": [24, 21, 24]}, {"n": "라스트 Z: 서바이벌 슈터", "r": [25, 23, 27]}, {"n": "컴투스프로야구V26", "r": [26, 30, 25]}, {"n": "Pokémon GO", "r": [27, 33, 42]}, {"n": "라스트 어사일럼: 페스트", "r": [28, 24, 20]}, {"n": "EA SPORTS FC Online M", "r": [29, 32, null]}, {"n": "뱀피르", "r": [30, 27, null]}, {"n": "로얄 킹덤 (Royal Kingdom)", "r": [31, 26, 28]}, {"n": "협타디: 협동 타워 디펜스", "r": [32, 17, 30]}, {"n": "뚜까펫: 서바이벌", "r": [33, 31, 35]}, {"n": "메이플스토리M", "r": [34, null, 44]}, {"n": "소녀전선2: 망명", "r": [35, null, null]}, {"n": "트릭컬 리바이브", "r": [36, null, 6]}, {"n": "할리우드 머지", "r": [37, 28, 37]}, {"n": "로그W : 리메인즈 오브 갓", "r": [38, 22, 26]}, {"n": "리니지W", "r": [39, 36, 40]}, {"n": "뮤 모나크2", "r": [40, null, 43]}, {"n": "에픽세븐", "r": [41, null, null]}, {"n": "이환", "r": [42, null, null]}, {"n": "WPL : 홀덤, 토너먼트, 오마하, 올인폴드, 픽앤고", "r": [43, null, null]}, {"n": "캔디크러쉬사가 (Candy Crush Saga)", "r": [44, 40, 38]}, {"n": "미스터리 타운: 합성 게임 (Mystery Town)", "r": [45, 37, 34]}, {"n": "이클립스: 더 어웨이크닝", "r": [null, 1, 2]}, {"n": "아쿠아랜드: 크레이지 서바이벌", "r": [null, 29, 32]}, {"n": "탑 로드", "r": [null, 35, 29]}, {"n": "브롤스타즈", "r": [null, 38, 39]}, {"n": "드래곤빌리지3", "r": [null, 41, null]}, {"n": "AION2", "r": [null, 42, 36]}, {"n": "꿈의 마을 (Township)", "r": [null, 44, null]}, {"n": "핫레스토랑: 머지&쿠킹", "r": [null, 45, null]}, {"n": "꿈의 집 (Homescapes)", "r": [null, 46, null]}, {"n": "후더덕 서바이벌", "r": [null, null, 19]}, {"n": "냥코 대전쟁", "r": [null, null, 33]}, {"n": "두근두근타운", "r": [null, null, 45]}, {"n": "I9: 인페르노 나인", "r": [null, null, 46]}];
+var box=document.getElementById('chart'),tip=document.getElementById('tip'),ME='트릭컬 리바이브',CMP=['이클립스: 더 어웨이크닝','로블록스','승리의 여신: 니케','명조: 워더링 웨이브'];
+var svg,last=0;
+function draw(){
+ var W=box.clientWidth;if(!W||W===last)return;last=W;
+ var sm=W<600,L=34,R=sm?112:190,T=34,K=10.5,H=T+48*K+44;
+ var x=function(d){return L+d/28*(W-L-R)},y=function(r){return T+(r-1)*K},X=[x(0),x(14),x(28)],OUT=y(49);
+ var s='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'" aria-hidden="true">';
+ [1,10,20,30,40].forEach(function(r){s+='<text x="'+(L-12)+'" y="'+(y(r)+4)+'" text-anchor="end">'+r+'</text>'});
+ ['9.3','9.17','10.1'].forEach(function(t,i){s+='<text x="'+X[i]+'" y="'+(H-4)+'" text-anchor="middle">'+t+'</text>'});
+ s+='<line x1="'+L+'" x2="'+X[2]+'" y1="'+y(47.5)+'" y2="'+y(47.5)+'" stroke="var(--mute)" stroke-dasharray="2 4"/><text x="'+(X[2]+12)+'" y="'+(OUT+4)+'">46위 밖</text>';
+ var ex=x(21);s+='<line x1="'+ex+'" x2="'+ex+'" y1="'+(T-14)+'" y2="'+y(47.5)+'" stroke="var(--acc)" stroke-dasharray="3 4"/><text x="'+ex+'" y="14" text-anchor="middle" style="fill:var(--acc)">9.24 3주년 업데이트</text>';
+ function ln(g,c,w){var o='';for(var i=0;i<2;i++)if(g.r[i]&&g.r[i+1])o+='<line x1="'+X[i]+'" y1="'+y(g.r[i])+'" x2="'+X[i+1]+'" y2="'+y(g.r[i+1])+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';return o}
+ D.forEach(function(g){if(g.n!==ME&&CMP.indexOf(g.n)<0)s+=ln(g,'var(--rule)',1.5)});
+ s+='<g id="hov"></g>';
+ var off={'이클립스: 더 어웨이크닝':-3,'로블록스':5};
+ D.forEach(function(g){if(CMP.indexOf(g.n)<0)return;s+=ln(g,'var(--mute)',2);
+  g.r.forEach(function(r,i){if(r)s+='<circle cx="'+X[i]+'" cy="'+y(r)+'" r="4" fill="var(--mute)" stroke="var(--bg)" stroke-width="1.5"/>'});
+  s+='<text class="cmp" x="'+(X[2]+12)+'" y="'+(y(g.r[2])+4+(off[g.n]||0))+'">'+g.r[2]+'위 '+g.n.replace(/:.*/,'').replace('승리의 여신','니케')+'</text>'});
+ var P=[[X[0],y(36)],[X[1],OUT],[x(25),y(7)],[X[2],y(6)]];
+ P.forEach(function(p,i){var q=P[i+1];if(q)s+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"'+(i<2?' stroke-dasharray="7 7"':'')+'/>'});
+ P.forEach(function(p,i){var o=i===1||i===2;s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="'+(o?'var(--bg)':'var(--acc)')+'" stroke="'+(o?'var(--acc)':'var(--bg)')+'" stroke-width="2.5"/>'});
+ s+='<text class="hi" x="'+(X[0]+11)+'" y="'+(y(36)-8)+'">36위</text><text class="hi" x="'+(X[2]+12)+'" y="'+(y(6)+6)+'">6위 '+(sm?'트릭컬':ME)+'</text></svg>';
+ if(svg)svg.remove();box.insertAdjacentHTML('afterbegin',s);svg=box.querySelector('svg');
+ var hov=svg.querySelector('#hov');
+ svg.onpointermove=function(e){
+  var b=svg.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top,best=null,bd=9;
+  D.forEach(function(g){for(var i=0;i<2;i++){if(!g.r[i]||!g.r[i+1]||px<X[i]-6||px>X[i+1]+6)continue;
+   var t=Math.min(1,Math.max(0,(px-X[i])/(X[i+1]-X[i]))),yy=y(g.r[i])+(y(g.r[i+1])-y(g.r[i]))*t,d=Math.abs(yy-py);if(d<bd){bd=d;best=g}}});
+  if(g2(px,py)){best=D.filter(function(g){return g.n===ME})[0]}
+  if(!best){hov.innerHTML='';tip.style.visibility='hidden';return}
+  hov.innerHTML=best.n===ME?'':ln(best,'var(--ink)',3);
+  tip.innerHTML='<b></b>'+['9.3','9.17','10.1'].map(function(t,i){return t+' '+(best.r[i]?best.r[i]+'위':'순위권 밖')}).join(' · ');
+  tip.firstChild.textContent=best.n;
+  tip.style.left=Math.max(0,Math.min(px+14,W-tip.offsetWidth))+'px';tip.style.top=(py>70?py-62:py+18)+'px';tip.style.visibility='visible'};
+ svg.onpointerleave=function(){hov.innerHTML='';tip.style.visibility='hidden'};
+ function g2(px,py){for(var i=0;i<3;i++){var a=P[i],c=P[i+1],t=Math.min(1,Math.max(0,((px-a[0])*(c[0]-a[0])+(py-a[1])*(c[1]-a[1]))/(Math.pow(c[0]-a[0],2)+Math.pow(c[1]-a[1],2))));if(Math.hypot(a[0]+(c[0]-a[0])*t-px,a[1]+(c[1]-a[1])*t-py)<7)return true}return false}
+}
+draw();new ResizeObserver(draw).observe(box);
+})();
+</script>
+</body>
+</html>

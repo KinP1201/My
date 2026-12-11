@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>소드X스태프 게임 분석</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 게임 사업 분석 보고서
+   IDEA 경제지 그래픽 데스크의 한 장짜리 차트 리포트, 화산귀환 매화(붉은 꽃)를 강조색으로
+   PICTURE 순위 추이 이중 라인(로그 축, 1위가 위), 콜라보 기간을 매화색 띠로
+   COLOUR 흰 바탕, 먹색 글자, 매화 레드(매출), 청묵 블루(무료), 옅은 매화 띠
+   TYPE Noto Sans KR 900 제목 + Noto Sans KR 본문
+   LAYOUT 상단 결론+KPI, 넓은 메인 차트, 아래 구간 카드/괴리 차트/주차 표/제언 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#151517,#ececef);--mute:light-dark(#5d5f66,#a3a6ae);--rule:light-dark(#e3e3e6,#2c2d32);--plum:light-dark(#d01f4c,#ff5c84);--plumbg:light-dark(#fbe9ee,#2a1820);--free:light-dark(#2f5d8a,#7fb0e0);--panel:light-dark(#f6f6f7,#1a1a1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-top:6px solid var(--ink)}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.12;letter-spacing:-.025em;font-weight:900;margin:.2em 0 .35em}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.3;letter-spacing:-.02em;font-weight:900;margin:0 0 .5em}
+.side-mid{align-self:center;padding-top:clamp(0px,6vw,90px)}
+.side-low{align-self:end;margin-bottom:36px}
+.side-mid p{font-size:16px!important;line-height:1.75}
+.side-low li{font-size:16px;margin:8px 0}
+.finding{font-size:clamp(20px,2.4vw,27px);line-height:1.35;letter-spacing:-.02em;font-weight:700;margin:0 0 .6em}
+.kicker{color:var(--plum);font-weight:700;font-size:15px}
+.lede{font-size:17px;color:var(--ink);margin:0}
+.lede b{color:var(--plum)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:24px}
+.kpi{padding:14px 16px 14px 0;border-right:1px solid var(--rule)}
+.kpi:last-child{border-right:0}
+.kpi .v{font-size:clamp(28px,3.4vw,40px);font-weight:900;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.kpi .v small{font-size:.5em;font-weight:700;margin-left:2px}
+.kpi .l{font-size:14px;color:var(--mute)}
+.kpi.hot .v{color:var(--plum)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--mute);margin:14px 0 4px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend .bandk{height:12px;background:var(--plumbg);border:1px solid color-mix(in srgb,var(--plum) 30%,transparent)}
+.fig{position:relative;min-height:420px}
+.fig.sm{min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Noto Sans KR",system-ui,sans-serif;font-size:13px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+svg text.strong{fill:var(--ink);font-weight:700}
+svg text.p{fill:var(--plum);font-weight:700}
+svg text.f{fill:var(--free);font-weight:700}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.ph{padding:16px 18px 18px 0;border-right:1px solid var(--rule);margin-right:18px}
+.ph:last-child{border-right:0;margin-right:0}
+.ph.c{}
+.ph .d{font-size:14px;color:var(--mute);white-space:nowrap}
+.ph h3{font-size:18px;margin:2px 0 8px;letter-spacing:-.01em}
+.ph .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--plum);background:var(--plumbg);padding:1px 8px;border-radius:3px;margin-bottom:6px}
+.ph .tag.n{color:var(--mute);background:var(--panel)}
+.ph .nums{display:flex;gap:18px;margin:6px 0 8px}
+.ph .nums div{font-size:13px;color:var(--mute)}
+.ph .nums b{display:block;font-size:24px;color:var(--ink);font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.ph .nums .rv b{color:var(--plum)}
+.ph .nums .fr b{color:var(--free)}
+.ph p{font-size:15px;margin:0;line-height:1.6}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500;text-align:right;padding:8px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.r{color:var(--plum);font-weight:700}
+td.fq{color:var(--free);font-weight:700}
+td small{color:var(--mute);font-weight:400}
+.findings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px)}
+.fd{border-top:1px solid var(--rule);padding:16px 0}
+.fd h3{font-size:17px;margin:0 0 6px}
+.fd p{margin:0;font-size:15px}
+.fd .n{color:var(--plum);font-weight:900;margin-right:8px}
+.panel{background:var(--panel);padding:18px 20px;border-radius:6px}
+.panel ul{margin:6px 0 0;padding-left:1.1em;font-size:15px}
+.panel li{margin:4px 0}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:900px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.ph:nth-child(2){border-right:0;margin-right:0}.ph:nth-child(n+3){border-top:1px solid var(--rule)}.two{grid-template-columns:minmax(0,1fr)}.side-mid{padding-top:0}.side-low{margin-bottom:0}}
+@media(max-width:600px){.phases,.findings{grid-template-columns:minmax(0,1fr)}.ph{border-right:0;margin-right:0;border-top:1px solid var(--rule)}.fig{min-height:340px}table{font-size:13px}th,td{padding:6px 4px}.kpi{padding-right:10px}}
+</style>
+</head>
+<body>
+
+<section class="band top"><div class="wrap">
+  <div class="kicker">소드 x 스태프 · Google Play 출시 후 4주 순위 분석 (2026.11.05 – 12.01)</div>
+  <h1>소드X스태프 게임 분석</h1>
+  <p class="finding">화산귀환 콜라보가 매출을 20위권에 3주간 붙잡았지만,<br>신규 유입은 6위에서 90위로 빠졌다</p>
+  <p class="lede">콜라보 21일 중 <b id="k-top20d"></b>일을 매출 20위 안에서 보냈고 최고 기록(14위)도 콜라보 4일차에 나왔다.<br>반면 무료 순위는 콜라보 내내 하락해, 콜라보가 <b>신규 유저 유입보다 기존 유저 결제</b>를 끌어올린 이벤트였음을 보여준다.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="legend">
+    <span><i style="background:var(--plum)"></i>매출 순위</span>
+    <span><i style="background:var(--free)"></i>무료 순위</span>
+    <span><i class="bandk"></i>화산귀환 콜라보 (11/11 – 12/01)</span>
+    <span>세로축은 로그 눈금, 위로 갈수록 상위</span>
+  </div>
+  <div class="fig" id="main"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>네 구간으로 본 흐름: 출시 버프 → 콜라보 정점 → 매출 고원 → 동반 하락</h2>
+  <div class="phases" id="phases"></div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap two">
+  <div>
+    <h2>11월 20일,<br> 매출 순위가 무료 순위를 앞지르기 시작했다</h2>
+    <p class="note" style="margin-top:0">막대 = 무료 순위 − 매출 순위. 위로 갈수록 다운로드 대비 매출이 강하다는 뜻.</p>
+    <div class="fig sm" id="gap"></div>
+  </div>
+  <div class="side-mid">
+    <h3 style="font-size:20px;margin:0 0 12px">무엇을 의미하나</h3>
+    <p style="margin:0 0 12px;font-size:15px">콜라보 첫 주에는 무료 순위가 매출 순위보다 높았다. 콜라보 소식이 다운로드를 함께 끌어온 시기다. 10일차(11/20)부터 관계가 뒤집혀, 마지막 날에는 무료 90위 · 매출 29위로 <b style="color:var(--plum)">61계단</b> 차이가 났다.</p>
+    <p style="margin:0;font-size:15px">신규 유입은 줄었지만 남은 유저의 결제 의향은 높다는 신호다.<br> 코어 유저층이 형성됐다는 긍정적 지표이며, 신규 유저 없이 매출을 떠받치는 구조라 <b>콜라보 종료 후 매출 하락 속도</b>가  큰 리스크다.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>주차별 평균:<br> 매출은 버텼고 무료는 매주 두 배씩 떨어졌다</h2>
+    <div class="scroll"><table id="weeks"></table></div>
+    <p class="note">평균은 일별 순위의 단순 평균. 유료 순위는 기간 내 기록 없음(부분유료 게임).</p>
+  </div>
+  <div class="panel side-low">
+    <h3 style="font-size:19px;margin:0">한눈에 보는 수치</h3>
+    <ul id="facts"></ul>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>분석 시사점</h2>
+  <div class="findings">
+    <div class="fd"><h3><span class="n">1</span>IP 콜라보는 '결제 트리거'로 작동했다</h3><p>콜라보 4일 만에 매출 14위. 출시 직후 19위 수준이던 매출을 한 단계 더 끌어올렸다. 화산귀환 팬층과 기존 유저의 캐릭터 수집 욕구가 맞물린 결과로 보인다.<br> 다음 IP 협업도 결제 상품 중심 설계가 유효하다.</p></div>
+    <div class="fd"><h3><span class="n">2</span>신규 유입 효과는 1주를 넘기지 못했다</h3><p>무료 순위는 콜라보 첫 주 6–16위를 지켰지만 11/20 이후 23→90위로 급락했다.<br> 콜라보 효과가 원작 팬 유입보다 기존 유저 쪽에 쏠렸다. 콜라보 중후반 광고 집행,<br> 원작 팬 대상 마케팅을 보강했다면 하락 폭을 줄일 수 있었다.</p></div>
+  </div>
+</div></section>
+
+<section class="band foot"><div class="wrap">
+  자료: Google Play 스토어 일별 순위 (무료·유료·매출 순위, 2026.11.05 – 12.01). 순위 데이터만으로 분석했으며 실제 매출액·다운로드 수와 App Store 성과는 포함되지 않았다. 원인 해석은 순위 패턴에 근거한 추정이다.
+</div></section>
+
+<script>
+{
+const raw=[["11-05",13,143],["11-06",3,67],["11-07",5,51],["11-08",5,35],["11-09",5,21],["11-10",5,19],["11-11",6,16],["11-12",8,15],["11-13",8,15],["11-14",11,14],["11-15",14,17],["11-16",16,18],["11-17",16,18],["11-18",16,20],["11-19",16,19],["11-20",23,17],["11-21",32,17],["11-22",33,17],["11-23",34,16],["11-24",35,17],["11-25",38,15],["11-26",40,20],["11-27",51,21],["11-28",64,22],["11-29",73,26],["11-30",74,26],["12-01",90,29]];
+const D=raw.map(([d,f,r])=>({d,f,r,lab:d.replace(/^0?(\d+)-0?(\d+)$/,"$1/$2")}));
+const C0=D.findIndex(x=>x.d==="11-11"),C1=D.length-1;
+const collab=D.slice(C0,C1+1);
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const min=(a,k)=>a.reduce((m,x)=>x[k]<m[k]?x:m);
+const bestF=min(D,"f"),bestR=min(D,"r");
+const top20=collab.filter(x=>x.r<=20).length;
+document.getElementById("k-top20d").textContent=top20;
+
+const kp=[
+ ["hot",bestR.r,"위","최고 매출 순위 ("+bestR.lab+", 콜라보 4일차)"],
+ ["",bestF.f,"위","최고 무료 순위 ("+bestF.lab+", 출시 2일차)"],
+ ["hot",avg(collab.map(x=>x.r)).toFixed(1),"위","콜라보 기간 평균 매출 순위"],
+ ["",top20+"/"+collab.length,"일","콜라보 중 매출 20위 이내"],
+ ["",collab[0].f+"→"+collab[collab.length-1].f,"위","콜라보 기간 무료 순위 변화"]
+];
+document.getElementById("kpis").innerHTML=kp.map(([c,v,u,l])=>`<div class="kpi ${c}"><div class="v">${v}<small>${u}</small></div><div class="l">${l}</div></div>`).join("");
+
+/* phases */
+const P=[
+ {n:"출시 버프",t:"출시",c:0,a:"11-05",b:"11-10",txt:"출시 이튿날 무료 3위. 매출은 143위에서 6일 만에 19위까지 상승하며<br> 초반 과금 수요를 확인했다."},
+ {n:"콜라보 정점",t:"콜라보 1–4일",c:1,a:"11-11",b:"11-14",txt:"콜라보 시작과 함께 매출 16→14위로 기간 최고치. 무료는 6→11위로 이미 완만한 하락이 시작됐다."},
+ {n:"매출 고원",t:"콜라보 5–15일",c:1,a:"11-15",b:"11-25",txt:"매출은 15–20위 박스권을 11일간<br> 유지. 무료는 11/20을 기점으로 16→23→32위로 급락했다."},
+ {n:"동반 하락",t:"콜라보 16–21일",c:1,a:"11-26",b:"12-01",txt:"콜라보 막바지에 매출도 20→29위로<br> 밀렸다. 무료는 40→90위로<br> 하락 폭이 가장 컸다."}
+];
+const idx=d=>D.findIndex(x=>x.d===d);
+document.getElementById("phases").innerHTML=P.map(p=>{const s=D.slice(idx(p.a),idx(p.b)+1);const br=min(s,"r");return `<div class="ph"><span class="tag ${p.c?"":"n"}">${p.t}</span><div class="d">${s[0].lab} – ${s[s.length-1].lab} · ${s.length}일</div><h3>${p.n}</h3><div class="nums"><div class="rv"><b>${avg(s.map(x=>x.r)).toFixed(1)}위</b>평균 매출</div><div class="fr"><b>${avg(s.map(x=>x.f)).toFixed(1)}위</b>평균 무료</div></div><p>${p.txt}</p></div>`}).join("");
+
+/* weeks */
+const W=[["출시 주","11-05","11-10",""],["콜라보 1주","11-11","11-17","c"],["콜라보 2주","11-18","11-24","c"],["콜라보 3주","11-25","12-01","c"]];
+document.getElementById("weeks").innerHTML=`<thead><tr><th>구간</th><th>평균 매출</th><th>매출 범위</th><th>평균 무료</th><th>무료 범위</th></tr></thead><tbody>`+W.map(([n,a,b])=>{const s=D.slice(idx(a),idx(b)+1);const rs=s.map(x=>x.r),fs=s.map(x=>x.f);return `<tr><td>${n} <small>${s[0].lab}–${s[s.length-1].lab}</small></td><td class="r">${avg(rs).toFixed(1)}</td><td>${Math.min(...rs)}–${Math.max(...rs)}</td><td class="fq">${avg(fs).toFixed(1)}</td><td>${Math.min(...fs)}–${Math.max(...fs)}</td></tr>`}).join("")+`</tbody>`;
+
+const pre=D.slice(0,C0);
+document.getElementById("facts").innerHTML=[
+ `출시 6일간 매출 순위 <b>${D[0].r}→${D[C0-1].r}위</b> (124계단 상승)`,
+ `콜라보 직전 대비 매출 최고 순위 <b>${D[C0-1].r}→${bestR.r}위</b>`,
+ `매출 15위 이내 진입 <b>${D.filter(x=>x.r<=15).length}일</b> (모두 콜라보 기간)`,
+ `무료 순위 10위 이내 유지 <b>${D.filter(x=>x.f<=10).length}일</b>, 마지막 날짜는 ${D.filter(x=>x.f<=10).pop().lab}`,
+ `매출이 무료보다 앞선 날 <b>${collab.filter(x=>x.r<x.f).length}일</b> (11/20부터 연속)`,
+ `콜라보 마지막 6일 매출 순위 <b>${D[idx("11-26")].r}→${D[C1].r}위</b>, 무료 <b>${D[idx("11-26")].f}→${D[C1].f}위</b>`
+].map(x=>`<li>${x}</li>`).join("");
+
+const NS="http://www.w3.org/2000/svg";
+function mk(el,draw){const s=document.createElementNS(NS,"svg");el.appendChild(s);const go=()=>draw(s,el.clientWidth,el.clientHeight);const ro=new ResizeObserver(go);ro.observe(el);go();}
+
+/* main chart */
+mk(document.getElementById("main"),(s,Wd,H)=>{
+ const narrow=Wd<560;
+ const m={l:44,r:narrow?62:86,t:30,b:34};
+ const iw=Wd-m.l-m.r,ih=H-m.t-m.b;
+ const lo=Math.log(1),hi=Math.log(160);
+ const x=i=>m.l+iw*i/(D.length-1);
+ const y=v=>m.t+ih*(Math.log(v)-lo)/(hi-lo);
+ let o="";
+ const bx0=x(C0)-iw/(D.length-1)/2,bx1=x(C1)+4;
+ o+=`<rect x="${bx0}" y="${m.t-18}" width="${bx1-bx0}" height="${ih+18}" fill="var(--plumbg)"/>`;
+ o+=`<text x="${bx0+8}" y="${m.t-4}" class="p">화산귀환 콜라보 21일</text>`;
+ [1,3,5,10,20,30,50,100,150].forEach(t=>{if(narrow&&[3,5,30,150].includes(t))return;o+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${y(t)+4}" text-anchor="end">${t}위</text>`});
+ D.forEach((d,i)=>{const step=narrow?6:3;if(i%step===0||i===C1)o+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle">${d.lab}</text>`});
+ const path=k=>D.map((d,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(d[k]).toFixed(1)).join("");
+ o+=`<path d="${path("f")}" fill="none" stroke="var(--free)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ o+=`<path d="${path("r")}" fill="none" stroke="var(--plum)" stroke-width="3.5" stroke-linejoin="round"/>`;
+ D.forEach((d,i)=>{o+=`<circle cx="${x(i)}" cy="${y(d.r)}" r="2.6" fill="var(--plum)"/><circle cx="${x(i)}" cy="${y(d.f)}" r="2.2" fill="var(--free)"/>`});
+ const L=D[C1];
+ o+=`<text x="${x(C1)+8}" y="${y(L.r)+4}" class="p">매출 ${L.r}위</text><text x="${x(C1)+8}" y="${y(L.f)+4}" class="f">무료 ${L.f}위</text>`;
+ const bi=D.indexOf(bestF),ri=D.indexOf(bestR);
+ o+=`<circle cx="${x(bi)}" cy="${y(bestF.f)}" r="5" fill="none" stroke="var(--free)" stroke-width="2"/><text x="${x(bi)+8}" y="${y(bestF.f)-6}" class="f">무료 최고 ${bestF.f}위</text>`;
+ o+=`<circle cx="${x(ri)}" cy="${y(bestR.r)}" r="6" fill="none" stroke="var(--plum)" stroke-width="2"/><text x="${x(ri)}" y="${y(bestR.r)+22}" text-anchor="middle" class="p">매출 최고 ${bestR.r}위</text>`;
+ o+=`<text x="${x(0)+8}" y="${y(D[0].r)+4}" class="strong">출시 ${D[0].r}위</text>`;
+ const ci=idx("11-20");
+ if(!narrow)o+=`<line x1="${x(ci)}" x2="${x(ci)}" y1="${y(D[ci].r)-4}" y2="${y(70)}" stroke="var(--ink)" stroke-dasharray="2 3"/><text x="${x(ci)+6}" y="${y(70)+14}" class="strong">11/20 무료·매출 역전</text>`;
+ s.innerHTML=o;
+});
+
+/* gap chart */
+mk(document.getElementById("gap"),(s,Wd,H)=>{
+ const m={l:36,r:10,t:22,b:30};
+ const iw=Wd-m.l-m.r,ih=H-m.t-m.b;
+ const v=collab.map(d=>d.f-d.r);
+ const vmin=-15,vmax=65;
+ const y=t=>m.t+ih*(vmax-t)/(vmax-vmin);
+ const bw=iw/v.length;
+ let o="";
+ [-10,0,20,40,60].forEach(t=>{o+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${y(t)}" y2="${y(t)}" stroke="${t===0?"var(--ink)":"var(--rule)"}"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${t>0?"+"+t:t}</text>`});
+ v.forEach((g,i)=>{const x0=m.l+i*bw+bw*.15,w=bw*.7;const y0=y(Math.max(g,0)),h=Math.abs(y(g)-y(0));o+=`<rect x="${x0}" y="${y0}" width="${w}" height="${Math.max(h,1)}" fill="${g>0?"var(--plum)":"var(--free)"}" rx="1"/>`});
+ collab.forEach((d,i)=>{if(i%(Wd<480?7:5)===0||i===v.length-1)o+=`<text x="${m.l+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${d.lab}</text>`});
+ const li=v.length-1;
+ o+=`<text x="${m.l+li*bw+bw/2}" y="${y(v[li])-6}" text-anchor="end" class="p">+${v[li]}</text>`;
+ o+=`<text x="${m.l+4}" y="${y(-10)+16}" class="f">무료가 더 높음</text><text x="${m.l+4}" y="${y(60)}" class="p">매출이 더 높음</text>`;
+ s.innerHTML=o;
+});
+}
+</script>
+</body>
+</html>

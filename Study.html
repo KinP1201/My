@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게임 테스팅 스터디 플래너</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --ink:#1f2328; --muted:#6b7078; --line:#e3e1da;
+  --accent:#2f6f5e; --accent-soft:#e3efe9; --theory:#3d5a9e; --practice:#b5651d; --apply:#7a3f8f;
+  --done:#2f8a4f; --warn:#c0392b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17191c; --card:#202327; --ink:#e7e7e4; --muted:#9a9fa6; --line:#33373c;
+    --accent:#6cc0a5; --accent-soft:#233a33; --theory:#8fa9e8; --practice:#e5a065; --apply:#c99ad8; --done:#6fcf8f;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding:32px 16px 80px}
+header h1{margin:0 0 4px;font-size:1.7rem}
+header p{margin:0;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+label.inline{font-weight:500}
+input[type=date],input[type=text],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+textarea{width:100%;min-height:76px;resize:vertical}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) button.primary{color:#10201b}}
+.progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+.stats{color:var(--muted);font-size:.9rem;margin-top:6px}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:24px;padding-bottom:4px}
+.tab{flex:0 0 auto;padding:6px 12px;border-radius:99px;font-size:.88rem}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab.complete:not(.active){border-color:var(--done);color:var(--done)}
+
+.week h2{margin:0;font-size:1.3rem}
+.week .sub{color:var(--muted);font-size:.92rem}
+.chap{margin-top:14px}
+.chap h3{font-size:1.02rem;margin:10px 0 6px}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;margin:0;padding:0;list-style:none}
+.secs label{display:flex;gap:8px;align-items:center;font-size:.94rem;cursor:pointer}
+.secs input{margin:0;flex:0 0 auto}
+.secs li{display:flex;align-items:center}
+.secs .done{color:var(--muted);text-decoration:line-through}
+
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+@media (max-width:720px){.phases{grid-template-columns:1fr}}
+.phase{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.phase h4{margin:0 0 4px;color:var(--c);font-size:1rem;display:flex;justify-content:space-between;align-items:center}
+.phase p{margin:0 0 8px;font-size:.86rem;color:var(--muted)}
+.phase .dates{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.phase .dates input{padding:4px 6px;font-size:.85rem;max-width:150px}
+.phase textarea{min-height:60px;margin-top:8px;font-size:.9rem}
+.phase.isdone{opacity:.85}
+.phase.isdone h4::after{content:""}
+.check{display:flex;gap:6px;align-items:center;font-size:.86rem;color:var(--ink);font-weight:500}
+
+.reflect{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+@media (max-width:720px){.reflect{grid-template-columns:1fr}}
+.reflect h4{margin:0 0 6px;font-size:1rem}
+.reflect .hint{font-size:.84rem;color:var(--muted);margin:0 0 6px}
+.reward-box{border:1px dashed var(--accent);background:var(--accent-soft);border-radius:10px;padding:12px}
+.badge{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--muted)}
+.badge.ok{background:var(--done);color:#fff}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.note{font-size:.82rem;color:var(--muted)}
+.saved{font-size:.8rem;color:var(--done);opacity:0;transition:opacity .3s}
+.saved.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📘 게임 테스팅 스터디 플래너</h1>
+    <p>『게임 테스팅: 한 권으로 끝내는 게임 테스팅』<br>(3판, 찰스 슐츠·로버트 덴튼 브라이언트 지음, 진석준 옮김, 에이콘출판) · 1주 1장 · 이론 → 실습 → 응용</p>
+  </header>
+
+  <section class="panel">
+    <div class="row">
+      <label class="inline" for="startDate">스터디 시작일</label>
+      <input type="date" id="startDate">
+      <button class="primary" id="autoDates">날짜 자동 채우기</button>
+      <span class="note">이론 3일 · 실습 2일 · 응용 2일로 채워져요. 채운 뒤 각 날짜는 직접 바꿀 수 있어요.</span>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <button id="exportBtn">백업 내보내기 (JSON)</button>
+      <button id="importBtn">백업 불러오기</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+      <span class="saved" id="saved">✔ 저장됨</span>
+    </div>
+    <p class="note">입력한 내용은 이 브라우저에 자동 저장돼요. 다른 기기로 옮기거나 브라우저 데이터를 지우기 전에는 백업을 내보내 두세요.</p>
+  </section>
+
+  <nav class="tabs" id="tabs"></nav>
+  <main id="week"></main>
+</div>
+
+<script>
+const BOOK = [
+  {n:1, title:"게임 테스트의 두 가지 원칙", secs:["공황에 빠지지 마라","아무도 믿지 마라","기브 앤 테이크","남은 이야기","요약"], ex:false},
+  {n:2, title:"게임 테스터 되기", secs:["게임 플레이","버그 식별하기","문제 진술하기","팀에 보고하기","다른 사람들에게 증명하기","수정을 검증하라","참고문헌"], ex:true},
+  {n:3, title:"왜 테스트가 중요한가", secs:["누가 신경을 쓰는가?","결함 타이핑","테스트는 언제\n어디서나 수행된다"], ex:true},
+  {n:4, title:"소프트웨어 품질", secs:["게임 품질 요소","게임 품질 평가","게임 표준","게임 품질 측정","품질 계획","요약","참고문헌"], ex:true},
+  {n:5, title:"테스트 단계", secs:["프리 프로덕션","알파 테스트","베타 테스트","골드 테스트","릴리스 이후의 테스트","라이브 팀"], ex:true},
+  {n:6, title:"게임 테스트 프로세스", secs:["블랙 박스 테스트","화이트 박스 테스트","빌드 라이프 사이클","효율적으로 버그 보고하기"], ex:true},
+  {n:7, title:"숫자로 본 테스트", secs:["테스트 진척도","테스트 효과성","테스터 퍼포먼스"], ex:true},
+  {n:8, title:"조합 테스트", secs:["파라미터","값","테이블 만들기","조합 템플릿","조합 테스트 만들기","조합 테스트의 경제학"], ex:true},
+  {n:9, title:"테스트 플로우 다이어그램", secs:["TFD 요소","TFD 디자인","TFD 예제","데이터 사전","TFD 경로","경로에서 테스트\n케이스 도출하기","TFD 템플릿","TFD를 사용해야 하는 경우"], ex:true},
+  {n:10, title:"클린룸 테스트", secs:["사용 확률","클린룸 테스트 생성","역 사용"], ex:true},
+  {n:11, title:"테스트 트리", secs:["테스트 케이스 트리","트리 특성 테스트","테스트 트리 디자인"], ex:true},
+  {n:12, title:"애드혹 테스트와 게임 플레이 테스트", secs:["애드혹 테스트","게임 플레이 테스트"], ex:true},
+  {n:13, title:"결함 트리거", secs:["동작 영역","트리거","결함 분류","결함 트리거와 테스트 디자인"], ex:true},
+  {n:14, title:"리그레션 테스트와 테스트 재사용", secs:["리그레션 테스트","테스트 재사용"], ex:true},
+  {n:15, title:"탐색적 게임 테스트", secs:["탐색적 테스트 개요","탐색적 테스트 기록하기","세션 기반 테스트","참고문헌"], ex:false},
+];
+// 1장(연습문제 없음)은 2장과 묶어서 1주차
+const WEEKS = [[1,2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[14],[15]];
+
+const PHASES = [
+  {key:"theory", name:"이론", color:"var(--theory)", desc:"소단원을 읽고 핵심 개념을 정리해요.", ph:"핵심 개념 / 기억할 문장 메모"},
+  {key:"practice", name:"실습", color:"var(--practice)", desc:"장 끝의 연습문제를 풀고 부록 A 해답과 비교해요.", ph:"푼 문제, 틀린 부분, 다시 볼 것"},
+  {key:"apply", name:"응용", color:"var(--apply)", desc:"좋아하는 게임 하나에 이번 장의 기법을 직접 적용해 봐요.", ph:"어떤 게임에 무엇을 적용했나"},
+];
+function practiceDesc(w){
+  const chs = w.map(n=>BOOK[n-1]);
+  if (chs.every(c=>!c.ex)) return "연습문제가 없는 장이에요. 실제 게임으로 30~60분 세션 기반 탐색 테스트를 해보고 세션 기록지를 써 봐요.";
+  const withEx = chs.filter(c=>c.ex).map(c=>c.n+"장");
+  return withEx.join("·")+" 연습문제를 풀고 부록 A 해답과 비교해요.";
+}
+
+const KEY = "gameTestingStudy.v1";
+let state = load();
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.weeks) return s; } catch(e){}
+  return {start:"", current:0, weeks: WEEKS.map(()=>({secs:{}, phases:{theory:{},practice:{},apply:{}}, feeling:"", reward:"", claimed:false}))};
+}
+let saveTimer;
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  const el = document.getElementById("saved"); el.classList.add("show");
+  clearTimeout(saveTimer); saveTimer = setTimeout(()=>el.classList.remove("show"), 1200);
+  renderStats(); renderTabs();
+}
+
+const fmt = d => d.toISOString().slice(0,10);
+function addDays(iso, n){ const d = new Date(iso+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return fmt(d); }
+function shortDate(iso){ if(!iso) return ""; const [,m,d]=iso.split("-"); return `${+m}/${+d}`; }
+
+function weekDone(i){ const p = state.weeks[i].phases; return PHASES.every(ph=>p[ph.key].done); }
+
+function renderStats(){
+  const total = WEEKS.length*3;
+  let done = 0; state.weeks.forEach(w=>PHASES.forEach(p=>{ if(w.phases[p.key].done) done++; }));
+  const weeksDone = WEEKS.filter((_,i)=>weekDone(i)).length;
+  const rewards = state.weeks.filter(w=>w.claimed).length;
+  document.getElementById("bar").style.width = (done/total*100)+"%";
+  document.getElementById("stats").textContent = `완료한 주차 ${weeksDone} / ${WEEKS.length} · 단계 ${done} / ${total} · 받은 보상 ${rewards}개`;
+}
+
+function renderTabs(){
+  const t = document.getElementById("tabs"); t.innerHTML = "";
+  WEEKS.forEach((chs,i)=>{
+    const b = document.createElement("button");
+    b.className = "tab"+(i===state.current?" active":"")+(weekDone(i)?" complete":"");
+    b.textContent = `${i+1}주차${weekDone(i)?" ✓":""}`;
+    b.title = chs.map(n=>`${n}장 ${BOOK[n-1].title}`).join(" + ");
+    b.onclick = ()=>{ state.current=i; save(); renderWeek(); };
+    t.appendChild(b);
+  });
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function renderWeek(){
+  const i = state.current, chs = WEEKS[i], ws = state.weeks[i];
+  const pd = PHASES.map(p=>p.key==="practice" ? {...p, desc: practiceDesc(chs)} : p);
+  const firstFrom = ws.phases.theory.from, lastTo = ws.phases.apply.to;
+  const range = firstFrom||lastTo ? `${shortDate(firstFrom)} ~ ${shortDate(lastTo)}` : "날짜 미정";
+  const el = document.getElementById("week");
+  el.innerHTML = `
+  <section class="panel week">
+    <div class="row" style="justify-content:space-between">
+      <div><h2>${chs.map(n=>`${n}장 ${esc(BOOK[n-1].title)}`).join(" + ")}</h2>
+      <div class="sub">${range}</div></div>
+      <span class="badge ${weekDone(i)?"ok":""}">${weekDone(i)?"이번 주 완료!":"진행 중"}</span>
+    </div>
+    ${chs.map(n=>{const c=BOOK[n-1]; return `
+      <div class="chap"><h3>${n}장. ${esc(c.title)}</h3>
+      <ul class="secs">${c.secs.map((s,k)=>{const id=`${n}-${k}`; const on=!!ws.secs[id]; return `
+        <li><label><input type="checkbox" data-sec="${id}" ${on?"checked":""}><span class="${on?"done":""}">${esc(s).replace(/\n/g,"<br>")}</span></label></li>`;}).join("")}
+        ${c.ex?`<li><label><input type="checkbox" data-sec="${n}-ex" ${ws.secs[n+"-ex"]?"checked":""}><span class="${ws.secs[n+"-ex"]?"done":""}"><b>연습문제</b></span></label></li>`:""}
+      </ul></div>`;}).join("")}
+
+    <div class="phases">
+      ${pd.map(p=>{const s=ws.phases[p.key]; return `
+      <div class="phase ${s.done?"isdone":""}" style="--c:${p.color}">
+        <h4>${p.name} <label class="check"><input type="checkbox" data-done="${p.key}" ${s.done?"checked":""}> 완료</label></h4>
+        <p>${esc(p.desc)}</p>
+        <div class="dates">
+          <input type="date" data-from="${p.key}" value="${s.from||""}" aria-label="${p.name} 시작일"> ~
+          <input type="date" data-to="${p.key}" value="${s.to||""}" aria-label="${p.name} 종료일">
+        </div>
+        <textarea data-memo="${p.key}" placeholder="${esc(p.ph)}">${esc(s.memo||"")}</textarea>
+      </div>`;}).join("")}
+    </div>
+
+    <div class="reflect">
+      <div>
+        <h4>✨ 느낌 상상하기</h4>
+        <p class="hint">이번 주 공부를 다 끝낸 순간을 떠올려 보세요. 무엇을 할 수 있게 됐고, 기분은 어떨까요?</p>
+        <textarea data-field="feeling" placeholder="예) 버그 리포트를 자신 있게 쓰는 내 모습이 뿌듯하다…">${esc(ws.feeling)}</textarea>
+      </div>
+      <div class="reward-box">
+        <h4>🎁 보상</h4>
+        <p class="hint">이론·실습·응용을 모두 끝내면 나에게 줄 보상을 적어 두세요.</p>
+        <textarea data-field="reward" placeholder="예) 좋아하는 카페에서 디저트 먹기">${esc(ws.reward)}</textarea>
+        <div class="row" style="margin-top:8px">
+          <button id="claim" class="primary" ${weekDone(i)&&!ws.claimed?"":"disabled"}>${ws.claimed?"🎉 보상 받음":"보상 받기"}</button>
+          <span class="note">${weekDone(i)?(ws.claimed?"수고했어요!":"모든 단계를 끝냈어요. 보상을 받으세요!"):"세 단계를 모두 완료하면 열려요."}</span>
+        </div>
+      </div>
+    </div>
+  </section>`;
+
+  el.querySelectorAll("[data-sec]").forEach(c=>c.onchange=()=>{ ws.secs[c.dataset.sec]=c.checked; c.nextElementSibling.className=c.checked?"done":""; save(); });
+  el.querySelectorAll("[data-done]").forEach(c=>c.onchange=()=>{ ws.phases[c.dataset.done].done=c.checked; if(!weekDone(i)) ws.claimed=false; save(); renderWeek(); });
+  el.querySelectorAll("[data-from]").forEach(c=>c.onchange=()=>{ ws.phases[c.dataset.from].from=c.value; save(); });
+  el.querySelectorAll("[data-to]").forEach(c=>c.onchange=()=>{ ws.phases[c.dataset.to].to=c.value; save(); });
+  el.querySelectorAll("[data-memo]").forEach(c=>c.oninput=()=>{ ws.phases[c.dataset.memo].memo=c.value; save(); });
+  el.querySelectorAll("[data-field]").forEach(c=>c.oninput=()=>{ ws[c.dataset.field]=c.value; save(); });
+  const claim = document.getElementById("claim");
+  claim.onclick = ()=>{ ws.claimed=true; save(); renderWeek(); };
+}
+
+// 시작일 & 자동 날짜
+const startEl = document.getElementById("startDate");
+startEl.value = state.start || "";
+startEl.onchange = ()=>{ state.start = startEl.value; save(); };
+document.getElementById("autoDates").onclick = ()=>{
+  if(!startEl.value){ startEl.focus(); alert("먼저 스터디 시작일을 골라 주세요."); return; }
+  const hasDates = state.weeks.some(w=>PHASES.some(p=>w.phases[p.key].from));
+  if(hasDates && !confirm("이미 적은 날짜를 모두 새 일정으로 바꿀까요?")) return;
+  state.start = startEl.value;
+  const plan = {theory:[0,2], practice:[3,4], apply:[5,6]};
+  state.weeks.forEach((w,i)=>PHASES.forEach(p=>{
+    w.phases[p.key].from = addDays(state.start, i*7+plan[p.key][0]);
+    w.phases[p.key].to   = addDays(state.start, i*7+plan[p.key][1]);
+  }));
+  save(); renderWeek();
+};
+
+// 백업
+document.getElementById("exportBtn").onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "game-testing-study-backup.json"; a.click(); URL.revokeObjectURL(a.href);
+};
+const fileEl = document.getElementById("importFile");
+document.getElementById("importBtn").onclick = ()=>fileEl.click();
+fileEl.onchange = async ()=>{
+  try{
+    const s = JSON.parse(await fileEl.files[0].text());
+    if(!s.weeks || s.weeks.length!==WEEKS.length) throw 0;
+    state = s; startEl.value = state.start||""; save(); renderWeek();
+  }catch(e){ alert("백업 파일을 읽지 못했어요."); }
+  fileEl.value="";
+};
+
+renderStats(); renderTabs(); renderWeek();
+</script>
+</body>
+</html>
